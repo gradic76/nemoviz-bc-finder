@@ -27,6 +27,17 @@ Mali samostalni program (2026-09-28, Gordanov zahtjev): pretraga Bandcampa **po 
   je `tar.exe` Gitov GNU tar koji tiho napravi tar umjesto zipa. Mapa `data` ne ide u zip. Gradnja se provjerava (`grep -q "^gotovo"`)
   prije pokretanja.
 
+## Bilješke izdanja (web ih čita)
+
+nemoviz.org svaki sat čita izdanja s GitHuba i iz natuknica zadnjih pet slaže Što je novo,
+doslovno. Zato svako izdanje: redak `## Hrvatski` pa natuknice (`- ...`), `## English` pa
+natuknice, po želji `## Srpski`; barem jedna natuknica po jeziku; obraćanje s **"vi"**
+(Skladiste\protokoli\lokalizacija.md, Obraćanje korisniku). Rečenica o nadogradnji ide kao
+običan redak ispod natuknica. v1.0–v1.2 prepravljene 2026-12-12 i javljeno projektu Web
+stranica. README, pomoć i Što je novo u programu još su na "ti": na "vi" prelaze kad se
+ionako mijenjaju (u programu stoji i „Broj pjesama je preveden", Gordan bi radije
+„Ispravljen i dopunjen prijevod").
+
 ## Što radi
 
 - Uvjeti: **Države** i **Žanrovi** (combo + Add + Clear + polje samo za čitanje; prva stavka
@@ -36,7 +47,7 @@ Mali samostalni program (2026-09-28, Gordanov zahtjev): pretraga Bandcampa **po 
   2026-11-14 upisano ime prije Traži znači dohvat svih parova do kraja, bez Još, a bez države
   i žanra pretraga odbija, jer cijeli Bandcamp ne može proći) i kvačica
   **Samo besplatno preuzimanje** (filtrira, ne pita Bandcamp ništa novo).
-- **Ništa se ne pamti** između pokretanja osim jezika sučelja i od 1.2 veličine, položaja i stanja prozora (`datawindow.txt`; Gordan: uvjeti i filtri
+- **Ništa se ne pamti** između pokretanja osim jezika sučelja i od 1.2 veličine, položaja i stanja prozora (`data\window.txt`; Gordan: uvjeti i filtri
   nikako). Jezični uvjet je **izbačen** 2026-09-28 („presporo a i nema baš previše smisla").
 - Redak: izvođač, album, mjesto/država, žanr (država i žanr samo kad nije izabran točno
   jedan), datum (samo dan, u Bandcampovom UTC-u), broj pjesama, „besplatno preuzimanje".
