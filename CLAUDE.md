@@ -9,7 +9,7 @@ Mali samostalni program (2026-09-28, Gordanov zahtjev): pretraga Bandcampa **po 
 ## Stanje
 
 - **Objavljen 2026-10-05:** javni repozitorij https://github.com/gradic76/nemoviz-bc-finder
-  (grana `main`), izdanja **v1.0** i **v1.1** (2026-11-14: popravak camelCase, pretraga po imenu, album na Enter). Izravna poveznica
+  (grana `main`), izdanja **v1.0**, **v1.1** (2026-11-14: popravak camelCase, pretraga po imenu, album na Enter) i **v1.2** (2026-12-12: pamćenje prozora, jezik zadržava pretragu, prozor u ekranu, Što je novo). Izravna poveznica
   `…/releases/latest/download/Nemoviz-BC-Finder-portable.zip` — zato zip **nema broj
   inačice u imenu**; sljedeća inačica = novo izdanje sa zipom istog imena.
 - Licenca koda **GPL-3** (`LICENSE`, u paketu `GPL-3.0.txt`); rečenica „za osobnu,
@@ -36,7 +36,7 @@ Mali samostalni program (2026-09-28, Gordanov zahtjev): pretraga Bandcampa **po 
   2026-11-14 upisano ime prije Traži znači dohvat svih parova do kraja, bez Još, a bez države
   i žanra pretraga odbija, jer cijeli Bandcamp ne može proći) i kvačica
   **Samo besplatno preuzimanje** (filtrira, ne pita Bandcamp ništa novo).
-- **Ništa se ne pamti** između pokretanja osim jezika sučelja (Gordan: uvjeti i filtri
+- **Ništa se ne pamti** između pokretanja osim jezika sučelja i od 1.2 veličine, položaja i stanja prozora (`datawindow.txt`; Gordan: uvjeti i filtri
   nikako). Jezični uvjet je **izbačen** 2026-09-28 („presporo a i nema baš previše smisla").
 - Redak: izvođač, album, mjesto/država, žanr (država i žanr samo kad nije izabran točno
   jedan), datum (samo dan, u Bandcampovom UTC-u), broj pjesama, „besplatno preuzimanje".

@@ -28,8 +28,8 @@ Instalacija nije potrebna. Treba:
 - Windows 10 ili 11, 64-bitni;
 - .NET Framework 4.8 i Microsoft Edge WebView2 Runtime (Windows 10 i 11 imaju oboje).
 
-Program je prenosiv. Jedino što pamti je jezik sučelja, i to u mapi `data` pokraj
-sebe. Ako se u tu mapu ne može pisati, pamti ga u `%LOCALAPPDATA%\Nemoviz BC Finder`.
+Program je prenosiv. Pamti samo jezik sučelja te veličinu, položaj i stanje prozora, i to
+u mapi `data` pokraj sebe. Ako se u tu mapu ne može pisati, pamti ih u `%LOCALAPPDATA%\Nemoviz BC Finder`.
 Predmemoriju playera (slike i zvuk koje preglednik spremi dok slušaš) program drži
 u Windowsovoj privremenoj mapi, `%TEMP%\Nemoviz BC Finder`, i ograničava je na
 20 MB, pa ne puni mapu programa.
@@ -91,6 +91,7 @@ svojim tipkama.
 **Ostalo**
 
 - **F1** otvara pomoć.
+- **Što je novo** je u izborniku Pomoć.
 - Izbornik **Jezik** mijenja jezik sučelja: engleski, hrvatski ili srpski
   (latinica). *Automatski* bira prema jeziku sustava.
 - **Pomoć → Licence** pokazuje licence, a **Pomoć → O programu** podatke o programu.

@@ -24,7 +24,7 @@ using System.Web.Script.Serialization;
 
 static class Bandcamp
 {
-    const string Predstavljanje = "NemovizBCFinder/1.1 (personal, non-commercial)";
+    const string Predstavljanje = "NemovizBCFinder/1.2 (personal, non-commercial)";
     const int RazmakMs = 1500;
     static DateTime zadnji = DateTime.MinValue;
     static readonly object brava = new object();

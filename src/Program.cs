@@ -28,7 +28,7 @@ using System.Windows.Media.Imaging;
 static class Program
 {
     public const string Ime = "Nemoviz BC Finder";
-    public const string Verzija = "1.1";
+    public const string Verzija = "1.2";
     public const string Izvor = "https://github.com/gradic76/nemoviz-bc-finder";
 
     class Drzava { public string Ime, Iso; public long Geo; }
@@ -64,6 +64,43 @@ static class Program
     static string PutJezika { get { return Path.Combine(Bandcamp.Mapa, "language.txt"); } }
     static string ZapamceniJezik() { try { return File.Exists(PutJezika) ? File.ReadAllText(PutJezika).Trim() : L.Automatski; } catch { return L.Automatski; } }
     static void ZapamtiJezik(string j) { try { File.WriteAllText(PutJezika, j); } catch { } }
+
+    // The window's place, size and state are kept too (author, 2026-12-12); the search
+    // conditions still are not.
+    static string PutProzora { get { return Path.Combine(Bandcamp.Mapa, "window.txt"); } }
+    static void ZapamtiProzor(Window w)
+    {
+        try
+        {
+            Rect r = w.WindowState == WindowState.Normal ? new Rect(w.Left, w.Top, w.Width, w.Height) : w.RestoreBounds;
+            if (r.IsEmpty || r.Width <= 0) return;
+            var c = System.Globalization.CultureInfo.InvariantCulture;
+            File.WriteAllText(PutProzora, string.Join(";", r.Left.ToString(c), r.Top.ToString(c), r.Width.ToString(c), r.Height.ToString(c),
+                                                      w.WindowState == WindowState.Maximized ? "max" : "normal"));
+        }
+        catch { }
+    }
+    /// <summary>The kept place, if it still fits a screen: a monitor unplugged or a
+    /// scaling changed since must not leave the window where nobody can reach it.</summary>
+    static void VratiProzor(Window w)
+    {
+        try
+        {
+            if (!File.Exists(PutProzora)) return;
+            var d = File.ReadAllText(PutProzora).Trim().Split(';');
+            var c = System.Globalization.CultureInfo.InvariantCulture;
+            double x = double.Parse(d[0], c), y = double.Parse(d[1], c), sir = double.Parse(d[2], c), vis = double.Parse(d[3], c);
+            var radno = SystemParameters.WorkArea;
+            sir = Math.Min(sir, radno.Width); vis = Math.Min(vis, radno.Height);
+            var ekran = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+            // The title bar must be on a screen: its top edge, and 100 units of it across.
+            if (!ekran.Contains(new Point(x + 100, y + 10)) || !ekran.Contains(new Point(x + Math.Min(sir, 200) - 10, y + 10))) return;
+            w.WindowStartupLocation = WindowStartupLocation.Manual;
+            w.Left = x; w.Top = y; w.Width = sir; w.Height = vis;
+            if (d.Length > 4 && d[4] == "max") w.WindowState = WindowState.Maximized;
+        }
+        catch { }
+    }
 
     static Application app;
 
@@ -358,6 +395,26 @@ static class Program
         };
     }
 
+    /// <summary>What's New, newest first; each line goes through the language files.</summary>
+    static string[] Novosti()
+    {
+        return new[]
+        {
+            "Version 1.2",
+            "- The program remembers the window's size and position and whether it is maximized, as you left it.",
+            "- Changing the language keeps the search, the conditions and the window as they were.",
+            "- The window never runs off the screen, also with enlarged display scaling.",
+            "- The number of tracks is translated.",
+            "- What's New, in the Help menu.",
+            "",
+            "Version 1.1",
+            "- Search works again: Bandcamp changed the format of its answers on 13 November 2026, and every search came back empty.",
+            "- Search by name: with a name typed in, Search loads everything for the chosen countries and genres and shows what matches. At least one country or genre is needed.",
+            "- Faster loading.",
+            "- Enter on an album shows its tracks; Enter on a track plays the album from there, Backspace goes back to the releases.",
+        };
+    }
+
     static string[] OProgramu()
     {
         return new[]
@@ -428,7 +485,18 @@ static class Program
 
     // ---------------- THE WINDOW ----------------
 
-    static Window Prozor()
+    /// <summary>What a change of language carries into the new window (author, 2026-12-12:
+    /// the search and the window size were lost). The player is not carried: it is a
+    /// browser control, and moving one between windows is not safe.</summary>
+    class Prenos
+    {
+        public Rect Mjesto; public WindowState Stanje;
+        public List<string> Drzave, Zanrovi;
+        public int Poredak; public string Ime; public bool Besplatno;
+        public Pretraga Pretraga; public Bandcamp.Izdanje Izabrano;
+    }
+
+    static Window Prozor(Prenos pr0 = null)
     {
         var stup = new StackPanel { Margin = new Thickness(14) };
         var stanje = new TextBlock { Margin = new Thickness(0, 6, 0, 4), TextWrapping = TextWrapping.Wrap };
@@ -498,8 +566,8 @@ static class Program
         };
 
         // Nothing is remembered between runs (Gordan, 2026-09-28): every start is "any".
-        var mojeDrzave = new List<string>();
-        var mojiZanrovi = new List<string>();
+        var mojeDrzave = pr0 != null ? pr0.Drzave : new List<string>();
+        var mojiZanrovi = pr0 != null ? pr0.Zanrovi : new List<string>();
 
         var prviUvjet = popis("Countries", "Any country", "Country to add", "Add country", drzave.ConvertAll(x => x.Ime), i => drzave[i].Geo.ToString(),
               g => { var d = drzave.Find(x => x.Geo.ToString() == g); return d != null ? d.Ime : g; }, mojeDrzave);
@@ -738,7 +806,14 @@ static class Program
                 if (stop != null) stop.Cancel();
                 mijenjamJezik = true;
                 porukaPoslije = L.F("language: {0}", nazivJezika(jj));
-                var novi = Prozor();
+                var novi = Prozor(new Prenos
+                {
+                    Mjesto = w.WindowState == WindowState.Normal ? new Rect(w.Left, w.Top, w.Width, w.Height) : w.RestoreBounds,
+                    Stanje = w.WindowState == WindowState.Minimized ? WindowState.Normal : w.WindowState,
+                    Drzave = mojeDrzave, Zanrovi = mojiZanrovi,
+                    Poredak = poredak.SelectedIndex, Ime = imePolje.Text, Besplatno = samoBesplatno.IsChecked == true,
+                    Pretraga = pretraga, Izabrano = izabrano()
+                });
                 novi.Closed += (s2, e2) => { if (!mijenjamJezik) app.Shutdown(); };
                 novi.Show();
                 w.Close();
@@ -753,7 +828,9 @@ static class Program
         mLic.Click += (s, e) => Licence(w);
         var mAbout = new MenuItem { Header = L.T("About") };
         mAbout.Click += (s, e) => Citaj(w, L.T("About"), Tekst(OProgramu()));
-        mPomoc.Items.Add(mHelp); mPomoc.Items.Add(mLic); mPomoc.Items.Add(mAbout);
+        var mNovo = new MenuItem { Header = L.T("What's New") };
+        mNovo.Click += (s, e) => Citaj(w, L.T("What's New"), Tekst(Novosti()));
+        mPomoc.Items.Add(mHelp); mPomoc.Items.Add(mNovo); mPomoc.Items.Add(mLic); mPomoc.Items.Add(mAbout);
         traka.Items.Add(mJezik); traka.Items.Add(mPomoc);
 
         var dp = new DockPanel();
@@ -765,7 +842,9 @@ static class Program
         {
             Title = Ime,
             Content = dp,
-            Width = 840, Height = 880,
+            // Never taller or wider than the screen (author, 2026-12-12: at 150 % a 1080p
+            // screen has 690 units of height, and 880 ran off the bottom).
+            Width = Math.Min(840, SystemParameters.WorkArea.Width), Height = Math.Min(880, SystemParameters.WorkArea.Height),
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
             Background = new SolidColorBrush(Color.FromRgb(0xF2, 0xF0, 0xEA))
         };
@@ -866,7 +945,26 @@ static class Program
             // Escape stops a search; it never closes the window (and never while a list is open).
             else if (e.Key == Key.Escape && stop != null && !(Keyboard.FocusedElement is ComboBoxItem)) { stop.Cancel(); objavi(L.T("stopping")); e.Handled = true; }
         };
-        w.Closing += (s, e) => { if (stop != null) stop.Cancel(); };
+        if (pr0 == null) VratiProzor(w);
+        if (pr0 != null)
+        {
+            w.WindowStartupLocation = WindowStartupLocation.Manual;
+            w.Left = pr0.Mjesto.Left; w.Top = pr0.Mjesto.Top; w.Width = pr0.Mjesto.Width; w.Height = pr0.Mjesto.Height;
+            w.WindowState = pr0.Stanje;
+            poredak.SelectedIndex = pr0.Poredak;
+            samoBesplatno.IsChecked = pr0.Besplatno;
+            imePolje.Text = pr0.Ime;
+            cekaj.Stop();                                  // no "N of M match" over the language message
+            if (pr0.Pretraga != null)
+            {
+                pretraga = pr0.Pretraga;
+                nadeno.AddRange(pretraga.Sve);
+                slozi();                                   // the lines again, in the new language
+                int i = pr0.Izabrano != null ? prikazano.IndexOf(pr0.Izabrano) : -1;
+                if (i >= 0) { lista.SelectedIndex = i; lista.ScrollIntoView(lista.SelectedItem); }
+            }
+        }
+        w.Closing += (s, e) => { if (stop != null) stop.Cancel(); ZapamtiProzor(w); };
         w.Loaded += (s, e) =>
         {
             prviUvjet.Focus();

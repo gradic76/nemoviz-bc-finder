@@ -30,8 +30,8 @@ No installation is needed. You need:
 - .NET Framework 4.8 and the Microsoft Edge WebView2 Runtime (Windows 10 and 11
   have both).
 
-The program is portable. The only thing it remembers is the interface language, in
-the `data` folder beside it. If that folder cannot be written, it uses
+The program is portable. It remembers only the interface language and the window's size,
+position and state, in the `data` folder beside it. If that folder cannot be written, it uses
 `%LOCALAPPDATA%\Nemoviz BC Finder`. The player's cache (the pictures and sound the
 browser keeps while you listen) is kept in the Windows temp folder,
 `%TEMP%\Nemoviz BC Finder`, capped at 20 MB, so it does not fill the program folder.
@@ -93,6 +93,7 @@ the program drives it with its own keys.
 **Other**
 
 - **F1** opens the help.
+- **What's New** is in the Help menu.
 - The **Language** menu changes the interface language: English, Croatian or
   Serbian (Latin). *Automatic* follows the system language.
 - **Help → Licences** shows the licences, **Help → About** the program details.
